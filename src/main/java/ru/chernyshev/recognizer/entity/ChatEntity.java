@@ -2,7 +2,7 @@ package ru.chernyshev.recognizer.entity;
 
 import ru.chernyshev.recognizer.model.ChatStatus;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 @Entity

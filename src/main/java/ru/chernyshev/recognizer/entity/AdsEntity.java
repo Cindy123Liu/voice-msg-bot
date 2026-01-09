@@ -2,7 +2,7 @@ package ru.chernyshev.recognizer.entity;
 
 import ru.chernyshev.recognizer.model.AdsType;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity

@@ -1,10 +1,8 @@
 package ru.chernyshev.recognizer.service;
 
 import com.google.common.collect.Streams;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
 import org.springframework.test.context.support.DirtiesContextTestExecutionListener;
 import ru.chernyshev.recognizer.FixtureHelper;
@@ -30,12 +27,13 @@ import ru.chernyshev.recognizer.repository.AdsSendedRepository;
 import ru.chernyshev.recognizer.repository.AdsRepository;
 import ru.chernyshev.recognizer.repository.ChatRepository;
 
-import javax.annotation.Nullable;
+import org.springframework.lang.Nullable;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-@RunWith(SpringRunner.class)
+import static org.junit.jupiter.api.Assertions.*;
+
 @SpringBootTest(classes = {AdsSenderTest.AdsSenderTestTestContextConfiguration.class, RepoFactory4Test.class})
 @AutoConfigureMockMvc
 @TestExecutionListeners({DependencyInjectionTestExecutionListener.class,
@@ -78,7 +76,7 @@ public class AdsSenderTest {
         }
     }
 
-    @Before
+    @BeforeEach
     public void before() {
         logger.info("Before test start");
         chatRepository.deleteAll();
@@ -94,13 +92,13 @@ public class AdsSenderTest {
 
         adsService.checkTask();
         AdsButton current = adsService.getCurrent();
-        Assert.assertNotNull(current);
+        assertNotNull(current);
     }
 
     @Test
     public void sendTaskCheck() {
         Iterable<AdsSended> wasSend = adsDirectRepository.findAll();
-        Assert.assertFalse(wasSend.iterator().hasNext());
+        assertFalse(wasSend.iterator().hasNext());
 
         AdsEntity ads = createAdsTask(13L);
         adsRepository.save(ads);
@@ -114,18 +112,18 @@ public class AdsSenderTest {
         Set<Long> sendToTelegramIds = new HashSet<>();
         Iterator<AdsSended> wasSendIterator = wasSend.iterator();
         for (int i = 0; i < ads.getMaxCount(); i++) {
-            Assert.assertTrue(wasSendIterator.hasNext());
+            assertTrue(wasSendIterator.hasNext());
             AdsSended adsSend = wasSendIterator.next();
-            Assert.assertFalse(sendToTelegramIds.contains(adsSend.getChatId()));
+            assertFalse(sendToTelegramIds.contains(adsSend.getChatId()));
             sendToTelegramIds.add(adsSend.getChatId());
         }
-        Assert.assertFalse(wasSendIterator.hasNext());
+        assertFalse(wasSendIterator.hasNext());
     }
 
     @Test
     public void notSendAdsTwice() {
         Iterable<AdsSended> wasSend = adsDirectRepository.findAll();
-        Assert.assertFalse(wasSend.iterator().hasNext());
+        assertFalse(wasSend.iterator().hasNext());
 
         AdsEntity ads = createAdsTask(13L);
         adsRepository.save(ads);
@@ -133,23 +131,23 @@ public class AdsSenderTest {
         List<ChatEntity> chats = generateChats(7, "private");
         chatRepository.saveAll(chats);
 
-        Assert.assertTrue(ads.getMaxCount() > chats.size());
+        assertTrue(ads.getMaxCount() > chats.size());
 
         adsSenderService.checkNeedSend();
         wasSend = adsDirectRepository.findAll();
 
         Iterator<AdsSended> wasSendIterator = wasSend.iterator();
         for (int i = 0; i < chats.size(); i++) {
-            Assert.assertTrue(wasSendIterator.hasNext());
+            assertTrue(wasSendIterator.hasNext());
             wasSendIterator.next();
         }
-        Assert.assertFalse(wasSendIterator.hasNext());
+        assertFalse(wasSendIterator.hasNext());
     }
 
     @Test
     public void notSendAdsTwiceFromCenter() {
         Iterable<AdsSended> wasSend = adsDirectRepository.findAll();
-        Assert.assertFalse(wasSend.iterator().hasNext());
+        assertFalse(wasSend.iterator().hasNext());
 
         AdsEntity ads = createAdsTask(13L);
         adsRepository.save(ads);
@@ -164,13 +162,13 @@ public class AdsSenderTest {
         adsDirectRepository.save(new AdsSended(completeTaskId, chats.get(0).getId(), true));
         adsDirectRepository.save(new AdsSended(completeTaskId, chats.get(1).getId(), true));
 
-        Assert.assertTrue(ads.getMaxCount() > chats.size());
+        assertTrue(ads.getMaxCount() > chats.size());
 
         adsSenderService.checkNeedSend();
 
         Iterable<AdsSended> allSend = adsDirectRepository.findAll();
-        Assert.assertEquals(2, Streams.stream(allSend).filter(q -> q.getAdsId().equals(completeTaskId)).count());
-        Assert.assertEquals(7, Streams.stream(allSend).filter(q -> q.getAdsId().equals(ads.getId())).count());
+        assertEquals(2, Streams.stream(allSend).filter(q -> q.getAdsId().equals(completeTaskId)).count());
+        assertEquals(7, Streams.stream(allSend).filter(q -> q.getAdsId().equals(ads.getId())).count());
 
     }
 
@@ -186,7 +184,7 @@ public class AdsSenderTest {
         adsSenderService.checkNeedSend();
         long seconds = before.until(LocalDateTime.now(), ChronoUnit.SECONDS );
         logger.debug("test check limit rate: {}", seconds);
-        Assert.assertTrue(seconds > 20);
+        assertTrue(seconds > 20);
     }
 
     private List<ChatEntity> generateChats(int count, @Nullable String groupType) {

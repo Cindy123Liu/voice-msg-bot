@@ -1,6 +1,6 @@
 package ru.chernyshev.recognizer.entity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
 @Entity

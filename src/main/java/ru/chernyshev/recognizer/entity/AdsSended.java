@@ -1,7 +1,7 @@
 package ru.chernyshev.recognizer.entity;
 
-import javax.annotation.Nullable;
-import javax.persistence.*;
+import org.springframework.lang.Nullable;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "ADS_SENDED")

@@ -12,7 +12,7 @@ import ru.chernyshev.recognizer.model.MessageType;
 import ru.chernyshev.recognizer.model.RecognizerType;
 import ru.chernyshev.recognizer.repository.MessageRepository;
 
-import javax.annotation.Nullable;
+import org.springframework.lang.Nullable;
 import java.util.Locale;
 
 @Service
