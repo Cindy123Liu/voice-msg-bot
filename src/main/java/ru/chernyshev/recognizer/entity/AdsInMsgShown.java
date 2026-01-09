@@ -1,6 +1,6 @@
 package ru.chernyshev.recognizer.entity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "ads_in_msg_shown")

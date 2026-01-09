@@ -16,7 +16,7 @@ import ru.chernyshev.recognizer.repository.AdsRepository;
 import ru.chernyshev.recognizer.repository.ChatRepository;
 import ru.chernyshev.recognizer.repository.MessageRepository;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 @Configuration
 @EnableJpaRepositories(basePackageClasses = {ChatRepository.class, MessageRepository.class, AdsSendedRepository.class, AdsRepository.class})

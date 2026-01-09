@@ -6,7 +6,7 @@ import ru.chernyshev.recognizer.entity.MessageEntity;
 import ru.chernyshev.recognizer.entity.UserEntity;
 import ru.chernyshev.recognizer.model.ChatStatus;
 
-import javax.annotation.Nullable;
+import org.springframework.lang.Nullable;
 
 public class FixtureHelper {
 

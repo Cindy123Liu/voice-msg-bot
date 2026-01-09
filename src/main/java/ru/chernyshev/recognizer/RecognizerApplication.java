@@ -1,7 +1,10 @@
 package ru.chernyshev.recognizer;
 
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.core5.util.Timeout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,13 +50,21 @@ public class RecognizerApplication {
     public RestTemplate restTemplate(@Value("${rest.connection.timeout}") int connectionTimeout,
                                      @Value("${rest.read.timeout}") int readTimeout,
                                      @Value("${rest.connect.timeout}") int connectTimeout) {
-        CloseableHttpClient httpClient = HttpClientBuilder.create()
-                .setMaxConnTotal(48)
-                .setMaxConnPerRoute(16)
+        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
+        connectionManager.setMaxTotal(48);
+        connectionManager.setDefaultMaxPerRoute(16);
+
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectionRequestTimeout(Timeout.ofMilliseconds(connectionTimeout))
+                .setResponseTimeout(Timeout.ofMilliseconds(readTimeout))
                 .build();
+
+        HttpClient httpClient = HttpClientBuilder.create()
+                .setConnectionManager(connectionManager)
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-        requestFactory.setConnectionRequestTimeout(connectionTimeout);
-        requestFactory.setReadTimeout(readTimeout);
         requestFactory.setConnectTimeout(connectTimeout);
 
         RestTemplate restTemplate = new RestTemplate(requestFactory);
